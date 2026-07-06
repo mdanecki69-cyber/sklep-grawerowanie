@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wygrawerowane — grawerowanie na zamówienie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal: #211d1a;
+    --walnut: #3c2a1e;
+    --brass: #b9925a;
+    --brass-bright: #d4ab74;
+    --bone: #ede6d8;
+    --bone-dim: #c9c0ae;
+    --slate: #565c5f;
+    --line: rgba(237,230,216,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--charcoal);
+    color:var(--bone);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    margin:0;
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+  :focus-visible{
+    outline:2px solid var(--brass-bright);
+    outline-offset:3px;
+  }
+
+  /* NAV */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(33,29,26,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:16px;
+    padding-bottom:16px;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-size:1.35rem;
+    font-weight:700;
+    letter-spacing:0.01em;
+  }
+  .brand span{color:var(--brass-bright);}
+  .navlinks{
+    display:flex;
+    gap:28px;
+    font-size:0.92rem;
+    color:var(--bone-dim);
+  }
+  .navlinks a{text-decoration:none;transition:color .2s;}
+  .navlinks a:hover{color:var(--brass-bright);}
+  .cart-btn{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--bone);
+    padding:9px 16px;
+    border-radius:999px;
+    font-family:'Inter',sans-serif;
+    font-size:0.88rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:border-color .2s, color .2s;
+  }
+  .cart-btn:hover{border-color:var(--brass-bright);color:var(--brass-bright);}
+  .cart-count{
+    background:var(--brass);
+    color:var(--charcoal);
+    font-weight:700;
+    font-size:0.75rem;
+    padding:1px 7px;
+    border-radius:999px;
+  }
+
+  /* HERO */
+  .hero{
+    padding:76px 0 60px;
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass-bright);
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(2.3rem, 4.4vw, 3.6rem);
+    line-height:1.06;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--brass-bright);
+  }
+  .hero p.lead{
+    margin-top:22px;
+    color:var(--bone-dim);
+    font-size:1.06rem;
+    max-width:46ch;
+  }
+  .hero-cta{
+    margin-top:30px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    padding:13px 26px;
+    border-radius:999px;
+    font-size:0.95rem;
+    font-weight:600;
+    cursor:pointer;
+    border:1px solid transparent;
+    text-decoration:none;
+    display:inline-block;
+    transition:transform .15s, background .2s, border-color .2s;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--brass); color:var(--charcoal);}
+  .btn-primary:hover{background:var(--brass-bright);}
+  .btn-ghost{border-color:var(--line); color:var(--bone);}
+  .btn-ghost:hover{border-color:var(--brass-bright); color:var(--brass-bright);}
+
+  /* ENGRAVING PREVIEW — signature element */
+  .plate-card{
+    background:linear-gradient(160deg, #2c2420, #1c1815);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px;
+  }
+  .plate-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .plate-tab{
+    flex:1;
+    padding:8px 0;
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:none;
+    color:var(--bone-dim);
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .plate-tab.active{
+    border-color:var(--brass-bright);
+    color:var(--brass-bright);
+    background:rgba(212,171,116,0.08);
+  }
+  .plate{
+    border-radius:12px;
+    height:210px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    transition:background .3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .plate.wood{
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 26px),
+      linear-gradient(135deg,#8a5a34,#6e4526);
+  }
+  .plate.metal{
+    background:
+      repeating-linear-gradient(100deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 6px),
+      linear-gradient(135deg,#9aa2a7,#6b7378);
+  }
+  .plate.glass{
+    background: linear-gradient(135deg, rgba(180,210,215,0.35), rgba(140,170,180,0.15));
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  .plate-text{
+    font-family:'Fraunces',serif;
+    font-size:1.5rem;
+    text-align:center;
+    max-width:90%;
+    word-wrap:break-word;
+  }
+  .plate.wood .plate-text{
+    color:#2a1a0e;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.15), 0 -1px 1px rgba(0,0,0,0.5);
+  }
+  .plate.metal .plate-text{
+    color:#3a3f42;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.4), 0 -1px 1px rgba(0,0,0,0.45);
+  }
+  .plate.glass .plate-text{
+    color:#eaf3f4;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .plate-input-row{
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+  }
+  .plate-input-row input{
+    flex:1;
+    background:var(--charcoal);
+    border:1px solid var(--line);
+    color:var(--bone);
+    padding:11px 14px;
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-size:0.92rem;
+  }
+  .plate-input-row input:focus{border-color:var(--brass-bright);}
+  .plate-note{
+    margin-top:12px;
+    font-size:0.8rem;
+    color:var(--bone-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  /* SECTIONS */
+  section{padding:64px 0;}
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:36px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .section-head h2{font-size:1.9rem;}
+  .section-head p{color:var(--bone-dim); font-size:0.94rem; max-width:40ch;}
+
+  .grid-products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:22px;
+  }
+  .product{
+    background:rgba(255,255,255,0.02);
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:border-color .2s, transform .2s;
+  }
+  .product:hover{border-color:var(--brass); transform:translateY(-3px);}
+  .product-swatch{
+    height:140px;
+  }
+  .product-body{
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:1;
+  }
+  .product-mat{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--brass-bright);
+  }
+  .product h3{font-size:1.15rem;}
+  .product p{
+    color:var(--bone-dim);
+    font-size:0.87rem;
+    margin:0;
+    flex:1;
+  }
+  .product-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:8px;
+  }
+  .price{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--bone);}
+  .add-btn{
+    background:none;
+    border:1px solid var(--brass);
+    color:var(--brass-bright);
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:0.82rem;
+    cursor:pointer;
+    transition:background .2s, color .2s;
+  }
+  .add-btn:hover{background:var(--brass); color:var(--charcoal);}
+
+  /* HOW IT WORKS */
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:26px;
+  }
+  .step{border-left:2px solid var(--brass); padding-left:18px;}
+  .step-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.75rem;
+    color:var(--brass-bright);
+    margin-bottom:8px;
+  }
+  .step h3{font-size:1.1rem; margin-bottom:6px;}
+  .step p{color:var(--bone-dim); font-size:0.88rem; margin:0;}
+
+  /* FOOTER */
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 0;
+    color:var(--bone-dim);
+    font-size:0.85rem;
+  }
+  .foot-row{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+
+  /* CART DRAWER */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    opacity:0; pointer-events:none;
+    transition:opacity .25s;
+    z-index:90;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed;
+    top:0; right:0;
+    height:100%;
+    width:min(400px, 92vw);
+    background:var(--walnut);
+    border-left:1px solid var(--line);
+    z-index:100;
+    transform:translateX(100%);
+    transition:transform .3s ease;
+    display:flex;
+    flex-direction:column;
+    padding:26px;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+  }
+  .drawer-close{
+    background:none;border:none;color:var(--bone);
+    font-size:1.4rem;cursor:pointer;
+  }
+  .cart-items{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:14px;}
+  .cart-item{
+    display:flex; justify-content:space-between; gap:10px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:12px;
+    font-size:0.9rem;
+  }
+  .cart-item-name{font-weight:600;}
+  .cart-item-mat{color:var(--bone-dim); font-size:0.78rem;}
+  .remove-btn{
+    background:none;border:none;color:var(--bone-dim);
+    cursor:pointer; font-size:0.78rem; text-decoration:underline;
+  }
+  .cart-empty{color:var(--bone-dim); font-size:0.9rem; text-align:center; margin-top:40px;}
+  .cart-total-row{
+    display:flex; justify-content:space-between;
+    padding-top:16px; margin-top:8px;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:1.05rem;
+  }
+  .drawer .btn-primary{width:100%; text-align:center; margin-top:16px;}
+  .drawer-note{font-size:0.75rem; color:var(--bone-dim); margin-top:10px; line-height:1.4;}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr; padding-top:40px;}
+    .navlinks{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="brand">Wy<span>graw</span>erowane</div>
+    <div class="navlinks">
+      <a href="#produkty">Produkty</a>
+      <a href="#jak-to-dziala">Jak to działa</a>
+      <a href="#kontakt">Kontakt</a>
+    </div>
+    <button class="cart-btn" id="cartBtn" aria-haspopup="true" aria-controls="cartDrawer">
+      Koszyk <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div>
+      <div class="eyebrow">Grawerowanie na zamówienie</div>
+      <h1>Twój napis, <em>wybite</em> na zawsze w drewnie, metalu i szkle.</h1>
+      <p class="lead">Zaprojektuj personalizowany prezent w minutę. Wpisz tekst, wybierz materiał, a my wygrawerujemy go ręcznie i wyślemy prosto do Ciebie.</p>
+      <div class="hero-cta">
+        <a href="#produkty" class="btn btn-primary">Zobacz produkty</a>
+        <a href="#jak-to-dziala" class="btn btn-ghost">Jak to działa</a>
+      </div>
+    </div>
+
+    <div class="plate-card">
+      <div class="plate-tabs">
+        <button class="plate-tab active" data-mat="wood">Drewno</button>
+        <button class="plate-tab" data-mat="metal">Metal</button>
+        <button class="plate-tab" data-mat="glass">Szkło</button>
+      </div>
+      <div class="plate wood" id="platePreview">
+        <div class="plate-text" id="plateText">Twój napis tutaj</div>
+      </div>
+      <div class="plate-input-row">
+        <input type="text" id="plateInput" maxlength="28" placeholder="Wpisz swój tekst...">
+      </div>
+      <div class="plate-note">podgląd na żywo — tak będzie wyglądał Twój grawer</div>
+    </div>
+  </section>
+
+  <section id="produkty" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Katalog produktów</h2>
+        <p>Każdy produkt grawerujemy indywidualnie po złożeniu zamówienia.</p>
+      </div>
+    </div>
+    <div class="grid-products" id="productGrid"></div>
+  </section>
+
+  <section id="jak-to-dziala" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Jak to działa</h2>
+        <p>Od pomysłu do paczki pod drzwiami.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-label">Krok 1</div>
+        <h3>Wybierz produkt i tekst</h3>
+        <p>Dodaj produkty do koszyka i podaj treść grawerunku dla każdego z nich.</p>
+      </div>
+      <div class="step">
+        <div class="step-label">Krok 2</div>
+        <h3>Wyślij zamówienie</h3>
+        <p>Potwierdzamy szczegóły i termin realizacji bezpośrednio z Tobą.</p>
+      </div>
+      <div class="step">
+        <div class="step-label">Krok 3</div>
+        <h3>Grawerujemy ręcznie</h3>
+        <p>Każdy element powstaje osobno, z dbałością o czytelność i trwałość napisu.</p>
+      </div>
+      <div class="step">
+        <div class="step-label">Krok 4</div>
+        <h3>Wysyłka do Ciebie</h3>
+        <p>Bezpiecznie pakujemy i wysyłamy gotowy prezent pod wskazany adres.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Kontakt</h2>
+        <p>Masz pytanie o niestandardowy projekt? Napisz do nas.</p>
+      </div>
+    </div>
+    <p style="color:var(--bone-dim); max-width:60ch;">
+      Odpowiadamy na wszystkie wiadomości w ciągu 24 godzin. Zamówienia można też złożyć bezpośrednio z koszyka — przycisk „Wyślij zamówienie” otworzy gotową wiadomość e-mail z listą produktów.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© 2026 Wygrawerowane. Wszystkie grawery robione ręcznie.</span>
+    <span>kontakt@wygrawerowane.pl</span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-label="Koszyk">
+  <div class="drawer-head">
+    <h3>Twój koszyk</h3>
+    <button class="drawer-close" id="closeDrawer" aria-label="Zamknij koszyk">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div id="cartFooter"></div>
+</aside>
+
+<script>
+  const PRODUCTS = [
+    {id:'p1', name:'Tabliczka drewniana', mat:'wood', matLabel:'Drewno dębowe', price:79, desc:'Klasyczna tabliczka z Twoim napisem lub imieniem.'},
+    {id:'p2', name:'Breloczek metalowy', mat:'metal', matLabel:'Stal nierdzewna', price:39, desc:'Mały, trwały breloczek do kluczy lub torby.'},
+    {id:'p3', name:'Kieliszek grawerowany', mat:'glass', matLabel:'Szkło', price:59, desc:'Elegancki kieliszek na wyjątkową okazję.'},
+    {id:'p4', name:'Deska do krojenia', mat:'wood', matLabel:'Drewno bukowe', price:129, desc:'Praktyczny prezent z grawerowanym imieniem lub datą.'},
+    {id:'p5', name:'Spinka do mankietu', mat:'metal', matLabel:'Mosiądz', price:99, desc:'Grawerowane spinki, świetne na prezent ślubny.'},
+    {id:'p6', name:'Ramka na zdjęcie', mat:'glass', matLabel:'Szkło hartowane', price:89, desc:'Ramka z grawerowaną dedykacją na brzegu.'},
+    {id:'p7', name:'Pudełko na biżuterię', mat:'wood', matLabel:'Drewno orzechowe', price:149, desc:'Pojemne pudełko z wygrawerowanymi inicjałami.'},
+    {id:'p8', name:'Bransoletka grawerowana', mat:'metal', matLabel:'Srebro 925', price:119, desc:'Cienka bransoletka z ukrytym napisem od środka.'}
+  ];
+
+  const matSwatchStyle = {
+    wood:'linear-gradient(135deg,#8a5a34,#6e4526)',
+    metal:'linear-gradient(135deg,#9aa2a7,#6b7378)',
+    glass:'linear-gradient(135deg, rgba(180,210,215,0.6), rgba(140,170,180,0.35))'
+  };
+  const matNames = {wood:'Drewno', metal:'Metal', glass:'Szkło'};
+
+  const grid = document.getElementById('productGrid');
+  PRODUCTS.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='product';
+    card.innerHTML = `
+      <div class="product-swatch" style="background:${matSwatchStyle[p.mat]}"></div>
+      <div class="product-body">
+        <div class="product-mat">${p.matLabel}</div>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="product-foot">
+          <span class="price">${p.price} zł</span>
+          <button class="add-btn" data-id="${p.id}">Dodaj do koszyka</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // live engraving preview
+  const plateInput = document.getElementById('plateInput');
+  const plateText = document.getElementById('plateText');
+  const platePreview = document.getElementById('platePreview');
+  let currentMat = 'wood';
+
+  plateInput.addEventListener('input', ()=>{
+    plateText.textContent = plateInput.value.trim() || 'Twój napis tutaj';
+  });
+
+  document.querySelectorAll('.plate-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.plate-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      currentMat = tab.dataset.mat;
+      platePreview.className = 'plate ' + currentMat;
+    });
+  });
+
+  // cart (in-memory only, no browser storage)
+  let cart = [];
+
+  function addToCart(id){
+    const product = PRODUCTS.find(p=>p.id===id);
+    const engraving = plateInput.value.trim() || '(brak tekstu — dodamy przy zamówieniu)';
+    cart.push({...product, engraving, uid: Date.now()+Math.random()});
+    renderCart();
+    openDrawer();
+  }
+
+  document.getElementById('productGrid').addEventListener('click', e=>{
+    if(e.target.classList.contains('add-btn')){
+      addToCart(e.target.dataset.id);
+    }
+  });
+
+  function removeFromCart(uid){
+    cart = cart.filter(item=>item.uid !== uid);
+    renderCart();
+  }
+
+  function renderCart(){
+    const itemsEl = document.getElementById('cartItems');
+    const footEl = document.getElementById('cartFooter');
+    document.getElementById('cartCount').textContent = cart.length;
+
+    if(cart.length === 0){
+      itemsEl.innerHTML = '<div class="cart-empty">Koszyk jest pusty. Dodaj swój pierwszy grawerowany produkt.</div>';
+      footEl.innerHTML = '';
+      return;
+    }
+
+    itemsEl.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-mat">${matNames[item.mat]} · napis: „${item.engraving}"</div>
+          <button class="remove-btn" data-uid="${item.uid}">Usuń</button>
+        </div>
+        <div class="price">${item.price} zł</div>
+      </div>
+    `).join('');
+
+    const total = cart.reduce((sum,i)=>sum+i.price,0);
+    footEl.innerHTML = `
+      <div class="cart-total-row"><span>Razem</span><span>${total} zł</span></div>
+      <a class="btn btn-primary" id="orderBtn" href="#">Wyślij zamówienie</a>
+      <div class="drawer-note">To jest darmowa wersja strony — płatności nie są jeszcze podłączone. Kliknięcie otworzy gotową wiadomość e-mail z listą zamówienia, którą wyślesz do sklepu.</div>
+    `;
+  }
+
+  document.getElementById('cartItems').addEventListener('click', e=>{
+    if(e.target.classList.contains('remove-btn')){
+      removeFromCart(Number(e.target.dataset.uid) || e.target.dataset.uid);
+    }
+  });
+
+  document.getElementById('cartFooter').addEventListener('click', e=>{
+    if(e.target.id === 'orderBtn'){
+      e.preventDefault();
+      const lines = cart.map(i=>`- ${i.name} (${matNames[i.mat]}), napis: "${i.engraving}" — ${i.price} zł`).join('%0D%0A');
+      const total = cart.reduce((sum,i)=>sum+i.price,0);
+      const body = `Dzień dobry, chciał(a)bym zamówić:%0D%0A%0D%0A${lines}%0D%0A%0D%0ARazem: ${total} zł%0D%0A%0D%0AImię i nazwisko:%0D%0AAdres wysyłki:%0D%0ATelefon:`;
+      window.location.href = `mailto:kontakt@wygrawerowane.pl?subject=Nowe zamówienie&body=${body}`;
+    }
+  });
+
+  // drawer open/close
+  const drawer = document.getElementById('cartDrawer');
+  const overlay = document.getElementById('overlay');
+  function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  document.getElementById('cartBtn').addEventListener('click', openDrawer);
+  document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  renderCart();
+</script>
+
+</body>
+</html>
